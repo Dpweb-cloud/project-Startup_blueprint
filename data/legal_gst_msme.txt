@@ -1,0 +1,22 @@
+Company registration options in India: Private Limited Company (most
+common for VC-backable startups, requires minimum 2 directors and 2
+shareholders), Limited Liability Partnership (lower compliance burden,
+harder to raise priced equity rounds), One Person Company (single
+founder, converts to Pvt Ltd once turnover crosses prescribed limits).
+
+GST registration is mandatory once aggregate turnover crosses INR 40
+lakh for goods (INR 20 lakh for services) in most states, or
+immediately for businesses selling through e-commerce marketplaces.
+GST returns are typically filed monthly or quarterly depending on the
+scheme opted (Regular vs Composition).
+
+MSME (Udyam) classification thresholds: Micro enterprise - investment
+up to INR 1 crore and turnover up to INR 5 crore. Small enterprise -
+investment up to INR 10 crore and turnover up to INR 50 crore. Medium
+enterprise - investment up to INR 50 crore and turnover up to INR 250
+crore.
+
+Startups handling personal data of Indian users should track the
+Digital Personal Data Protection Act (DPDPA) obligations: consent
+requirements, data fiduciary duties, breach notification, and
+restrictions on cross-border transfer to non-notified countries.

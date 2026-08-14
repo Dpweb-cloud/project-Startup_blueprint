@@ -1,0 +1,22 @@
+Early-stage funding stages typically seen in the Indian startup
+ecosystem: Bootstrapped/Friends & Family, Angel round (INR 20 lakh -
+2 crore), Pre-seed/Seed (INR 50 lakh - 8 crore) often via micro-VC
+funds and angel networks, Series A (typically INR 15-70 crore) once
+there is demonstrated product-market fit and repeatable revenue.
+
+Common early revenue models for SaaS and IoT-enabled startups:
+subscription (monthly/annual recurring revenue), usage-based pricing,
+freemium with paid tiers, one-time hardware sale plus recurring
+software/service fee (common in AgriTech IoT and hardware-attached
+software businesses), and marketplace commission models.
+
+Competitor analysis should cover: direct competitors (same solution,
+same customer), indirect competitors (different solution, same
+problem), and status-quo competitors (manual/offline processes the
+customer currently uses instead of any software solution).
+
+Go-to-market channels commonly used by early-stage Indian startups:
+direct sales to enterprise/B2B customers, community-led growth for
+prosumer tools, partnerships with FPOs (Farmer Producer Organisations)
+for AgriTech distribution, and government tender/procurement channels
+where DPIIT recognition helps.

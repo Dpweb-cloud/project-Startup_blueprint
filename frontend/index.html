@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Startup Blueprint Generator Agent</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- CSS -->
+    <link rel="stylesheet" href="/style.css">
+    <!-- Markdown Parser -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- LEFT PANEL: CHAT WORKSPACE -->
+        <aside class="chat-panel">
+            <header class="panel-header">
+                <div class="logo-area">
+                    <div class="logo-icon">
+                        <i class="fa-solid fa-rocket"></i>
+                    </div>
+                    <div>
+                        <h1>Innovate 2.0</h1>
+                        <span class="badge">Startup Agent</span>
+                    </div>
+                </div>
+                <button id="reindex-btn" class="icon-btn-text" title="Reindex local knowledge base">
+                    <i class="fa-solid fa-rotate"></i> Reindex DB
+                </button>
+            </header>
+
+            <div class="chat-messages" id="chat-messages">
+                <!-- Messages will be dynamically rendered here -->
+                <div class="message agent-message slide-in">
+                    <div class="avatar">
+                        <i class="fa-solid fa-robot"></i>
+                    </div>
+                    <div class="message-content">
+                        <p>Welcome! I am your <strong>Startup Blueprint Generator Agent</strong>.</p>
+                        <p>Tell me your startup idea, and I will perform an in-depth analysis to generate a cited, 11-section investor-ready blueprint for you.</p>
+                        <p>You can also ask me questions about your idea, government schemes, or GST/MSME compliance.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Starter Suggestions -->
+            <div class="suggestions-container" id="suggestions">
+                <span class="suggestion-title"><i class="fa-regular fa-lightbulb"></i> Try these ideas:</span>
+                <div class="suggestions-list">
+                    <button class="suggest-pill" data-idea="AgriTech IoT startup in India for soil moisture monitoring using low-cost sensors">
+                        AgriTech IoT Sensor
+                    </button>
+                    <button class="suggest-pill" data-idea="FinTech micro-lending platform for Indian MSMEs leveraging UPI transaction history">
+                        UPI Micro-Lending
+                    </button>
+                    <button class="suggest-pill" data-idea="B2B E-commerce platform connecting rural Indian artisans directly with global retail brands">
+                        Artisan B2B Platform
+                    </button>
+                </div>
+            </div>
+
+            <div class="chat-input-area">
+                <div class="model-select-container">
+                    <label for="model-select"><i class="fa-solid fa-microchip"></i> Generation Model</label>
+                    <select id="model-select" class="premium-select">
+                        <option value="gemma3:12b" selected>Gemma 3 12B (Slow - Default)</option>
+                        <option value="llama3.2:latest">Llama 3.2 3B (Fast - Recommended)</option>
+                        <option value="gemma2:2b">Gemma 2 2B (Very Fast)</option>
+                        <option value="qwen2.5:3b">Qwen 2.5 3B (Fast)</option>
+                    </select>
+                </div>
+                <div class="input-wrapper">
+                    <textarea id="chat-input" placeholder="Describe your startup idea or ask a question..." rows="2"></textarea>
+                    <button id="send-chat-btn" class="send-btn" title="Send message to chat">
+                        <i class="fa-solid fa-paper-plane"></i>
+                    </button>
+                </div>
+                <div class="action-buttons-row">
+                    <button id="generate-btn" class="primary-btn glow-effect">
+                        <i class="fa-solid fa-gears"></i> Generate Full Blueprint
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- RIGHT PANEL: BLUEPRINT & SCORE WORKSPACE -->
+        <main class="workspace-panel">
+            <!-- 1. EMPTY STATE -->
+            <div id="state-empty" class="workspace-state active">
+                <div class="empty-card">
+                    <div class="empty-icon">
+                        <i class="fa-regular fa-file-lines"></i>
+                    </div>
+                    <h2>No Blueprint Loaded</h2>
+                    <p>Provide your startup idea in the input field on the left and click <strong>"Generate Full Blueprint"</strong> to start the multi-section fanned retrieval and LLM synthesis.</p>
+                    <div class="features-summary">
+                        <div class="feat-item">
+                            <i class="fa-solid fa-shield-halved"></i>
+                            <span>Section-aware local RAG retrieval</span>
+                        </div>
+                        <div class="feat-item">
+                            <i class="fa-solid fa-chart-line"></i>
+                            <span>Best/Base/Worst case financials</span>
+                        </div>
+                        <div class="feat-item">
+                            <i class="fa-solid fa-award"></i>
+                            <span>Investor Readiness Scoring</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. LOADING STATE -->
+            <div id="state-loading" class="workspace-state">
+                <div class="loader-container">
+                    <div class="spinner">
+                        <div class="double-bounce1"></div>
+                        <div class="double-bounce2"></div>
+                    </div>
+                    <h2>Synthesizing Your Blueprint...</h2>
+                    <p id="loader-status">Initializing RAG pipeline...</p>
+                    <div class="loading-bar-wrapper">
+                        <div class="loading-bar-fill" id="loading-bar"></div>
+                    </div>
+                    <div class="loading-steps">
+                        <div class="step-indicator done" id="step-0"><i class="fa-solid fa-check"></i> Fanning out queries</div>
+                        <div class="step-indicator active" id="step-1"><i class="fa-solid fa-circle-notch fa-spin"></i> Embedding & vector search</div>
+                        <div class="step-indicator" id="step-2"><i class="fa-solid fa-circle"></i> Grounding constraints verification</div>
+                        <div class="step-indicator" id="step-3"><i class="fa-solid fa-circle"></i> Generating investor readiness scores</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. ERROR STATE -->
+            <div id="state-error" class="workspace-state">
+                <div class="error-card">
+                    <i class="fa-solid fa-circle-exclamation error-icon"></i>
+                    <h2>Generation Failed</h2>
+                    <p id="error-message">An error occurred during retrieval or model inference. Check the Ollama status and try again.</p>
+                    <button id="retry-btn" class="secondary-btn">
+                        <i class="fa-solid fa-rotate-right"></i> Retry Generation
+                    </button>
+                </div>
+            </div>
+
+            <!-- 4. LOADED STATE (ACTIVE BLUEPRINT VIEWER) -->
+            <div id="state-loaded" class="workspace-state blueprint-layout">
+                <!-- TOP BAR: BLUEPRINT SUMMARY & EXPORTS -->
+                <header class="blueprint-header">
+                    <div class="blueprint-title-area">
+                        <span class="header-pre">Active Workspace</span>
+                        <h2 id="blueprint-idea-title">AgriTech IoT Startup</h2>
+                        <div class="sources-pill-row">
+                            <span class="sources-label"><i class="fa-solid fa-book-open"></i> Grounded Sources:</span>
+                            <div class="sources-list" id="header-sources-list">
+                                <!-- Dynamic source pills -->
+                            </div>
+                        </div>
+                    </div>
+                    <div class="blueprint-actions">
+                        <button id="download-btn" class="secondary-btn btn-sm">
+                            <i class="fa-solid fa-download"></i> Download Markdown
+                        </button>
+                    </div>
+                </header>
+
+                <!-- MAIN WORKSPACE CONTENT: TAB NAVIGATION + RENDERED DOCUMENT -->
+                <div class="workspace-body">
+                    <!-- SECTION LISTING (VERTICAL NAVIGATION) -->
+                    <nav class="blueprint-tabs" id="blueprint-tabs">
+                        <!-- Navigation tabs generated dynamically -->
+                    </nav>
+
+                    <!-- RENDERED SECTION VIEW -->
+                    <div class="section-display-card">
+                        <div class="section-card-header">
+                            <div class="section-meta-left">
+                                <h3 id="current-section-title">1. Executive Summary</h3>
+                                <span class="badge badge-glow" id="current-section-confidence">High Confidence</span>
+                            </div>
+                            <div class="section-meta-right">
+                                <span class="badge-neutral" id="current-section-sources"><i class="fa-solid fa-link"></i> govt_schemes_india.txt</span>
+                            </div>
+                        </div>
+
+                        <!-- Main Content Display -->
+                        <div class="markdown-body" id="section-content-rendered">
+                            <!-- Rendered Markdown goes here -->
+                        </div>
+
+                        <!-- Section Refinement Form -->
+                        <div class="refinement-box">
+                            <div class="refinement-input-wrapper">
+                                <span class="refine-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></span>
+                                <input type="text" id="refinement-instruction" placeholder="Refine just this section (e.g. 'focus on Bootstrap budget models')...">
+                                <button id="apply-refine-btn" class="primary-btn-sm">Refine Section</button>
+                            </div>
+                            <div class="refinement-shimmer" id="refine-shimmer-overlay">
+                                <div class="shimmer-bar"></div>
+                                <span class="shimmer-text"><i class="fa-solid fa-spinner fa-spin"></i> Regenerating Section...</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SIDEBAR PANEL: INVESTOR READINESS WIDGET -->
+                    <div class="sidebar-widgets">
+                        <div class="widget-card readiness-widget">
+                            <h4>Investor Readiness</h4>
+                            <div class="gauge-container">
+                                <svg viewBox="0 0 100 100" class="gauge">
+                                    <circle class="gauge-bg" cx="50" cy="50" r="45"></circle>
+                                    <circle class="gauge-fill" id="readiness-gauge-fill" cx="50" cy="50" r="45" stroke-dasharray="283" stroke-dashoffset="283"></circle>
+                                </svg>
+                                <div class="gauge-value">
+                                    <span id="readiness-score-num">0</span><span class="score-max">/100</span>
+                                </div>
+                            </div>
+                            <div class="readiness-level-badge" id="readiness-level">Evaluating</div>
+                            
+                            <!-- Gap List Checklist -->
+                            <div class="gap-list-container">
+                                <h5>Identified Gaps</h5>
+                                <ul class="gap-checklist" id="gap-checklist">
+                                    <!-- Dynamic list of gaps as unchecked items -->
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <!-- Toast Notification -->
+    <div class="toast" id="toast"></div>
+
+    <!-- JS -->
+    <script src="/app.js"></script>
+</body>
+</html>
